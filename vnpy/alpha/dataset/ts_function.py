@@ -86,7 +86,7 @@ def ts_mean(feature: DataProxy, window: int) -> DataProxy:
     df: pl.DataFrame = feature.df.select(
         pl.col("datetime"),
         pl.col("vt_symbol"),
-        pl.col("data").cast(pl.Float32).rolling_map(lambda s: np.nanmean(s), window, min_samples=1).over("vt_symbol")
+        pl.col("data").cast(pl.Float32).rolling_mean(window, min_samples=1).over("vt_symbol")
     )
     return DataProxy(df)
 
@@ -96,7 +96,7 @@ def ts_std(feature: DataProxy, window: int) -> DataProxy:
     df: pl.DataFrame = feature.df.select(
         pl.col("datetime"),
         pl.col("vt_symbol"),
-        pl.col("data").rolling_map(lambda s: np.nanstd(s, ddof=0), window, min_samples=1).over("vt_symbol")
+        pl.col("data").rolling_std(window, min_samples=1, ddof=0).over("vt_symbol").fill_nan(0)
     )
     return DataProxy(df)
 
@@ -116,7 +116,7 @@ def ts_quantile(feature: DataProxy, window: int, quantile: float) -> DataProxy:
     df: pl.DataFrame = feature.df.select(
         pl.col("datetime"),
         pl.col("vt_symbol"),
-        pl.col("data").rolling_map(lambda s: s.quantile(quantile=quantile, interpolation="linear"), window).over("vt_symbol")
+        pl.col("data").rolling_quantile(quantile=quantile, interpolation="linear", window_size=window, min_samples=1).over("vt_symbol")
     )
     return DataProxy(df)
 
